@@ -396,7 +396,8 @@
 
   /* ---------- motion ---------- */
   /* Content stays visible by default; JS adds .motion-on to <html> only
-     when motion is safe, and a timed fallback reveals everything anyway. */
+     when motion is safe, and a position-aware fallback settles anything
+     already on screen so no reached section can stay blank. */
   .motion-on .reveal{
     opacity:0; transform:translateY(30px);
     transition:opacity .8s cubic-bezier(.2,.7,.25,1), transform .8s cubic-bezier(.2,.7,.25,1);
@@ -836,13 +837,20 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
 
-  function revealAll(){
-    revealEls.forEach(function(el){ el.classList.add('in'); });
+  // Safety net for the scroll reveal: reveal only what is already on
+  // screen or scrolled past, so nothing the reader has reached can stay
+  // blank — while cards still below the fold keep their entrance hidden
+  // until the reader actually scrolls to them.
+  function revealSettled(){
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach(function(el){
+      if (el.classList.contains('in')) return;
+      if (el.getBoundingClientRect().top < vh) el.classList.add('in');
+    });
   }
 
   // Reveal on scroll — content is visible by default; only hide it once we
-  // know the observer is running, and force-reveal everything after 1.6s
-  // so no section can ever stay blank.
+  // know the observer is running.
   if (!reduceMotion && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-on');
     // stagger siblings slightly for a cascade feel
@@ -857,9 +865,21 @@
       entries.forEach(function(e){
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px 12% 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
     revealEls.forEach(function(el){ io.observe(el); });
-    setTimeout(revealAll, 1600);
+    // Back the observer up in case it ever misses an element: after the
+    // intro, and on scroll/resize, settle anything already reached. This
+    // never touches below-fold cards, so their staggered entrance still
+    // plays when the reader scrolls down to them.
+    var safetyQueued = false;
+    var queueSafety = function(){
+      if (safetyQueued) return;
+      safetyQueued = true;
+      window.requestAnimationFrame(function(){ safetyQueued = false; revealSettled(); });
+    };
+    window.addEventListener('scroll', queueSafety, { passive: true });
+    window.addEventListener('resize', queueSafety);
+    setTimeout(revealSettled, 3000);
   }
 
   // Intro: hand over to the hero entrance as the overlay fades (~2.5s,
