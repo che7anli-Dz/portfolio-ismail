@@ -405,6 +405,25 @@
   }
   .motion-on .reveal.in{opacity:1; transform:none}
 
+  /* Card entrance (chosen animation): cards start lower and smaller,
+     then rise and settle into place one after another as they scroll
+     into view — the stagger comes from the --d delay set in JS.
+     Scoped to :not(.in) so hover lift and the 3D tilt still work
+     once a card has landed. */
+  .motion-on .proj.reveal:not(.in),
+  .motion-on .svc.reveal:not(.in),
+  .motion-on .why-card.reveal:not(.in),
+  .motion-on .about-card.reveal:not(.in){
+    transform:translateY(54px) scale(.93);
+  }
+  .motion-on .proj.reveal,
+  .motion-on .svc.reveal,
+  .motion-on .why-card.reveal,
+  .motion-on .about-card.reveal{
+    transition:opacity .85s cubic-bezier(.2,.7,.25,1), transform .85s cubic-bezier(.2,.7,.25,1), border-color .3s ease, box-shadow .3s ease;
+    transition-delay:var(--d, 0s), var(--d, 0s), 0s, 0s;
+  }
+
   /* scroll progress */
   .scroll-progress{
     position:fixed; top:0; inset-inline:0; height:3px; z-index:60;
