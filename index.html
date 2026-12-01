@@ -35,15 +35,30 @@
     --radius:18px;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth; background:#05060b}
   body{
     margin:0;
-    background:var(--bg);
+    /* transparent so the fixed starfield layer behind the page shows
+       through; the deep base colour lives on <html> and on the
+       starfield's own gradient */
+    background:transparent;
     color:var(--text);
     font-family:"Cairo", system-ui, sans-serif;
     line-height:1.75;
     overflow-x:hidden;
   }
+
+  /* ---------- starfield page background (chosen: LandingPagePrompts
+     "10 · Starfield") — a fixed full-page layer behind everything:
+     220 stars across three depths drift and twinkle on one canvas over
+     a deep navy radial base. Section bands below use translucent
+     versions of their old solid fills so the stars stay faintly
+     visible through the whole page. ---------- */
+  .fx-starfield{
+    position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 0%, #0d1020, #05060b 72%);
+  }
+  .fx-starfield canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   ::selection{background:var(--gold); color:#141005}
   a{color:inherit}
   button, a.btn, .chip{min-height:44px}
@@ -98,8 +113,7 @@
     position:relative; text-align:center;
     padding:84px 0 70px;
     background:
-      radial-gradient(640px 340px at 50% -60px, rgba(201,162,39,.16), transparent 70%),
-      var(--bg);
+      radial-gradient(640px 340px at 50% -60px, rgba(201,162,39,.16), transparent 70%);
   }
   .hero-ring{
     width:172px; height:172px; margin:0 auto 26px; border-radius:50%;
@@ -195,7 +209,7 @@
 
   /* ---------- marquee ---------- */
   .marquee{
-    border-block:1px solid var(--line-soft); background:var(--bg2);
+    border-block:1px solid var(--line-soft); background:rgba(18,16,13,.72);
     overflow:hidden; padding:12px 0; direction:ltr;
   }
   .marquee-track{
@@ -235,7 +249,7 @@
   }
 
   /* services */
-  #services{background:var(--bg2); border-block:1px solid var(--line-soft)}
+  #services{background:rgba(18,16,13,.72); border-block:1px solid var(--line-soft)}
   .svc-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px}
   @media (max-width:760px){ .svc-grid{grid-template-columns:1fr} }
   .svc{
@@ -461,7 +475,7 @@
   .wa-float svg{width:24px; height:24px; fill:#fff; flex:none}
 
   /* trust */
-  #trust{background:var(--bg2); border-block:1px solid var(--line-soft)}
+  #trust{background:rgba(18,16,13,.72); border-block:1px solid var(--line-soft)}
   .trust-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
   @media (max-width:820px){ .trust-grid{grid-template-columns:1fr} }
   .trust-card{
@@ -679,6 +693,13 @@
 </style>
 </head>
 <body>
+
+<!-- PAGE BACKGROUND — Starfield (LandingPagePrompts, MIT): fixed layer
+     behind the whole page; the canvas is driven by the script at the
+     end of the body. -->
+<div class="fx-starfield" aria-hidden="true">
+  <canvas></canvas>
+</div>
 
 <!-- INTRO — replays the reference video's opening: scattered gold letters
      assembled while a glowing gold ring sweeps in, expands, and wipes to
@@ -1580,6 +1601,79 @@
   langBtns.forEach(function(b){
     b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
   });
+})();
+</script>
+
+<script>
+/* ---------- Starfield background (LandingPagePrompts "10 · Starfield", MIT) ----------
+   220 stars across three depths drift and wrap on one canvas; depth sets
+   radius, velocity, colour temperature and twinkle rate. One rAF loop,
+   no per-star DOM node. Adapted for a fixed full-page layer: re-inits on
+   resize, pauses while the tab is hidden, and readers who prefer reduced
+   motion get a single still frame instead of the drift. */
+(function(){
+  function starfieldInit(canvas) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth || 320;
+    var h = canvas.clientHeight || 200;
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var stars = [];
+    for (var i = 0; i < 220; i++) {
+      var depth = i < 110 ? 0 : (i < 180 ? 1 : 2);
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        depth: depth,
+        r: [0.7, 1.15, 1.8][depth],
+        speed: [0.34, 0.72, 1.35][depth],
+        alpha: [0.42, 0.68, 1][depth]
+      });
+    }
+    // 60s is the token this page uses for one full drift of the slowest layer.
+    return { w: w, h: h, stars: stars, scale: w / 15000 };
+  }
+
+  function starfieldFrame(canvas, state, elapsed) {
+    var ctx = canvas.getContext("2d");
+    if (!ctx || !state) return;
+    ctx.clearRect(0, 0, state.w, state.h);
+    for (var i = 0; i < state.stars.length; i++) {
+      var s = state.stars[i];
+      var x = (s.x + elapsed * state.scale * s.speed) % state.w;
+      if (x < 0) x += state.w;
+      var twinkle = 0.7 + 0.3 * Math.sin(elapsed * 0.001 * (0.5 + s.depth * 0.8) + s.y);
+      ctx.globalAlpha = Math.max(0.06, s.alpha * twinkle);
+      ctx.fillStyle = s.depth === 2 ? "#f3d27a" : (s.depth === 1 ? "#e8c860" : "#b8860b");
+      ctx.beginPath();
+      ctx.arc(x, s.y, s.r, 0, 6.283185);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var canvas = document.querySelector(".fx-starfield canvas");
+  if (!canvas) return;
+  var state = starfieldInit(canvas);
+  if (!state) return;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) { starfieldFrame(canvas, state, 1200); return; }
+  var t0 = performance.now();
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      var fresh = starfieldInit(canvas);
+      if (fresh) state = fresh;
+    }, 180);
+  });
+  (function tick(now) {
+    if (!document.hidden) starfieldFrame(canvas, state, now - t0);
+    requestAnimationFrame(tick);
+  })(t0);
 })();
 </script>
 </body>
