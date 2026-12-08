@@ -10,14 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
-<script>
-  // Show the video-style intro only when motion is welcome; a hard timeout
-  // removes the gate class even if the main script never runs.
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('intro-on');
-    setTimeout(function(){ document.documentElement.classList.remove('intro-on'); }, 3600);
-  }
-</script>
 <style>
   :root{
     --bg:#0a0908;
@@ -74,7 +66,7 @@
     border-bottom:1px solid var(--line-soft);
   }
   .topbar-in{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px}
-  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:900; font-size:1.05rem}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:900; font-size:1.05rem; min-height:44px}
   .brand-dot{
     width:38px; height:38px; border-radius:50%; flex:none;
     border:1.5px solid var(--gold); color:var(--gold-2);
@@ -87,6 +79,7 @@
   .navlinks a{
     text-decoration:none; color:var(--muted); font-weight:700; font-size:.92rem;
     padding:10px 12px; border-radius:999px; display:inline-flex; align-items:center; min-height:44px;
+    transition:color .3s ease, background .3s ease;
   }
   .navlinks a:hover{color:var(--gold-2); background:var(--gold-soft)}
   @media (max-width:700px){
@@ -100,18 +93,17 @@
   .lang-switch{display:flex; gap:2px; border:1px solid var(--line); border-radius:999px; padding:3px; flex:none}
   .lang-switch button{
     border:0; background:transparent; color:var(--muted); font-family:inherit; cursor:pointer;
-    font-weight:800; font-size:.8rem; padding:6px 11px; border-radius:999px; min-height:32px; line-height:1;
+    font-weight:800; font-size:.8rem; padding:6px 11px; border-radius:999px; min-height:44px; line-height:1; transition:color .3s ease, background .3s ease;
   }
   .lang-switch button[aria-pressed="true"]{background:linear-gradient(160deg, var(--gold-2), var(--gold)); color:#191204}
 
   /* LTR adjustments for FR / EN */
   [dir="ltr"] .stars{text-align:left}
   [dir="ltr"] .scroll-progress{transform-origin:left}
-  [dir="ltr"] .checks li:hover{transform:translateX(4px)}
-
+  
   /* ---------- hero ---------- */
   .hero{
-    position:relative; text-align:center;
+    position:relative; text-align:center; overflow:clip;
     padding:84px 0 70px;
     background:
       radial-gradient(640px 340px at 50% -60px, rgba(201,162,39,.16), transparent 70%);
@@ -153,7 +145,7 @@
     perspective:1000px;
   }
   .hero-3d::before{
-    content:""; position:absolute; inset:10% -7% -5%; z-index:0; pointer-events:none;
+    content:""; position:absolute; inset:10% 0 -5%; z-index:0; pointer-events:none;
     background:radial-gradient(50% 50% at 50% 42%, rgba(201,162,39,.30), transparent 70%);
     filter:blur(20px);
   }
@@ -162,7 +154,7 @@
     width:100%; height:auto; display:block; will-change:transform;
     filter:drop-shadow(0 26px 26px rgba(0,0,0,.45));
   }
-  .motion-on:not(.intro-on) .hero-3d-float{animation:heroFloat 6.5s ease-in-out infinite}
+  .motion-on .hero-3d-float{animation:heroFloat 6.5s ease-in-out infinite}
   @keyframes heroFloat{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes ringIn{from{opacity:0; transform:scale(.82)} to{opacity:1; transform:scale(1)}}
@@ -172,6 +164,10 @@
     margin:0; letter-spacing:.06em; color:var(--text);
   }
   .hero-name em{font-style:normal; color:var(--gold-2)}
+  .hero-name::after{
+    content:""; display:block; width:72px; height:3px; margin:18px auto 0;
+    border-radius:99px; background:linear-gradient(90deg, var(--gold), var(--gold-2), var(--gold));
+  }
   .hero-ar{font-size:clamp(1.3rem,4.5vw,1.9rem); font-weight:900; margin:10px 0 0}
   .hero-role{
     margin:8px auto 0; max-width:560px; color:var(--muted);
@@ -189,13 +185,23 @@
     transition:opacity .45s ease, transform .45s cubic-bezier(.2,.7,.25,1);
   }
   .rot-word.is-active{opacity:1; transform:translateY(0)}
+  /* the page's one ambient drift: a slow gold sheen across the
+     rotating word, 6s, quiet enough to ignore */
+  .motion-on .rot-word{
+    background:linear-gradient(100deg, var(--gold) 0%, var(--gold-2) 35%, #f6e3a1 50%, var(--gold-2) 65%, var(--gold) 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:goldDrift 6s linear infinite;
+  }
+  @keyframes goldDrift{from{background-position:110% 0} to{background-position:-110% 0}}
   .rot-word.is-out{opacity:0; transform:translateY(-65%)}
   .hero-cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:32px}
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:9px;
     text-decoration:none; font-weight:800; font-size:1rem;
     padding:12px 26px; border-radius:999px; border:1px solid transparent;
-    transition:transform .18s ease, background .18s ease, border-color .18s ease;
+    transition:transform .3s ease, background .3s ease, border-color .3s ease;
   }
   .btn:active{transform:scale(.97)}
   .btn-gold{background:linear-gradient(160deg, var(--gold-2), var(--gold)); color:#191204}
@@ -212,17 +218,20 @@
   .marquee{
     border-block:1px solid var(--line-soft); background:rgba(18,16,13,.72);
     overflow:hidden; padding:12px 0; direction:ltr;
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
   .marquee-track{
     display:flex; gap:44px; width:max-content; white-space:nowrap;
-    animation:scrollX 30s linear infinite;
+    animation:scrollX 48s linear infinite;
     font-family:"Cormorant Garamond", serif; font-size:1.15rem; letter-spacing:.14em; color:var(--muted);
   }
   .marquee-track i{color:var(--gold); font-style:normal}
   @keyframes scrollX{to{transform:translateX(-50%)}}
 
   /* ---------- sections ---------- */
-  section{padding:76px 0}
+  section{padding:76px 0; scroll-margin-top:80px}
+  @media (max-width:700px){ section{scroll-margin-top:124px} }
   .sec-head{margin-bottom:36px}
   .sec-kicker{
     font-family:"Cormorant Garamond", serif; letter-spacing:.28em; font-size:.95rem;
@@ -278,6 +287,7 @@
     border:1px solid var(--line); background:transparent; color:var(--muted);
     font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer;
     border-radius:999px; padding:10px 22px; display:inline-flex; align-items:center;
+    transition:color .3s ease, background .3s ease, border-color .3s ease;
   }
   .chip[aria-pressed="true"]{background:linear-gradient(160deg, var(--gold-2), var(--gold)); color:#191204; border-color:transparent}
   .proj-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:20px}
@@ -285,10 +295,10 @@
   @media (max-width:620px){ .proj-grid{grid-template-columns:1fr} }
   .proj{
     display:flex; flex-direction:column;
-    transition:transform .22s ease;
+    transition:transform .3s ease, box-shadow .3s ease;
     perspective:1400px;
   }
-  .proj:hover{transform:translateY(-4px)}
+  .proj:hover{transform:translateY(-2px)}
   .proj.hidden{display:none}
   /* card flip (chosen animation 7): tap the card and it turns over —
      the front carries the logo header + photo, the back carries the
@@ -304,7 +314,7 @@
     background:var(--panel); border:1px solid var(--line-soft); border-radius:var(--radius);
     overflow:hidden; display:flex; flex-direction:column;
     backface-visibility:hidden; -webkit-backface-visibility:hidden;
-    transition:border-color .22s ease;
+    transition:border-color .3s ease;
   }
   .proj:hover .proj-face{border-color:var(--line)}
   .proj-front{position:relative; height:100%}
@@ -325,7 +335,7 @@
     background:var(--gold-soft); border:1px solid var(--line); color:var(--gold-2);
     font-family:inherit; font-weight:800; font-size:.88rem; cursor:pointer;
     border-radius:999px; padding:8px 16px; min-height:44px;
-    transition:background .2s ease;
+    transition:background .3s ease;
   }
   .flip-btn:hover{background:rgba(201,162,39,.22)}
   .flip-btn svg{width:16px; height:16px; stroke:var(--gold-2); flex:none}
@@ -346,8 +356,8 @@
   .proj-logo.sq img{border-radius:10px}
   .proj-head h3{margin:0; font-size:1.22rem; font-weight:900; line-height:1.4; color:var(--gold-2)}
   .proj-photo{height:196px; overflow:hidden; border-bottom:1px solid var(--line-soft); background:#000}
-  .proj-photo img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s cubic-bezier(.2,.8,.25,1)}
-  .proj:hover .proj-photo img{transform:scale(1.06)}
+  .proj-photo img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .3s ease}
+  .proj:hover .proj-photo img{transform:scale(1.04)}
   /* live gallery (creative idea 1): each card's photos change on their
      own inside the card — crossfade between the client's real photos
      with a slow push-in on the visible one, gold dots, a counter and
@@ -362,7 +372,7 @@
   .gal-slide img{width:100%; height:100%; object-fit:cover; display:block}
   .gal-slide.is-active{opacity:1; z-index:1}
   .gal-slide.is-active img{animation:galZoom 4.6s ease-out both}
-  @keyframes galZoom{from{transform:scale(1.1)} to{transform:scale(1.01)}}
+  @keyframes galZoom{from{transform:scale(1.04)} to{transform:scale(1.005)}}
   .proj:hover .gal-slide.is-active img{animation-play-state:paused}
   .gal-badge{
     position:absolute; top:10px; inset-inline-start:10px; z-index:3;
@@ -386,24 +396,33 @@
     font-variant-numeric:tabular-nums;
   }
   .gal-dots{
-    position:absolute; bottom:10px; left:50%; transform:translateX(-50%); z-index:3;
-    display:flex; gap:6px; padding:6px 8px; border-radius:999px;
-    background:rgba(8,6,4,.45); backdrop-filter:blur(4px);
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%); z-index:3;
+    display:flex; gap:0; padding:0;
   }
   .gal-dot{
-    width:8px; height:8px; min-height:0; border-radius:50%; border:0; padding:0;
-    background:rgba(255,255,255,.45); cursor:pointer; flex:none;
-    transition:background .3s ease, transform .3s ease, width .3s ease;
+    width:44px; height:44px; min-height:44px; border:0; padding:0;
+    background:transparent; cursor:pointer; flex:none; position:relative;
   }
-  .gal-dot.is-active{background:var(--gold-2); width:20px; border-radius:99px}
+  .gal-dot::before{
+    content:""; position:absolute; left:50%; top:50%; translate:-50% -50%;
+    width:28px; height:20px; border-radius:99px;
+    background:rgba(8,6,4,.45); backdrop-filter:blur(4px);
+  }
+  .gal-dot::after{
+    content:""; position:absolute; left:50%; top:50%; translate:-50% -50%;
+    width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,.45);
+    transition:background .3s ease, width .3s ease;
+  }
+  .gal-dot.is-active::after{background:var(--gold-2); width:20px}
   .gal-arrow{
     position:absolute; top:50%; transform:translateY(-50%); z-index:3;
-    width:34px; height:34px; min-height:34px; border-radius:50%;
+    width:44px; height:44px; min-height:44px; border-radius:50%;
     border:1px solid rgba(232,199,102,.4); background:rgba(8,6,4,.55); backdrop-filter:blur(4px);
     color:var(--gold-2); cursor:pointer; display:grid; place-items:center; padding:0;
-    opacity:0; transition:opacity .25s ease, background .25s ease;
+    opacity:0; transition:opacity .3s ease, background .3s ease;
   }
   .gal-arrow svg{width:16px; height:16px; stroke:currentColor}
+  [dir="ltr"] .gal-arrow svg{transform:scaleX(-1)}
   .gal-arrow:hover{background:rgba(201,162,39,.35)}
   .gal-arrow.prev{inset-inline-start:8px}
   .gal-arrow.next{inset-inline-end:8px}
@@ -423,6 +442,9 @@
     padding:8px 0; min-height:44px;
   }
   .proj-link:hover{text-decoration:underline}
+  .arr{display:inline-block; transition:transform .3s ease}
+  [dir="ltr"] a:hover .arr{transform:translateX(2px)}
+  [dir="rtl"] a:hover .arr{transform:translateX(-2px)}
   .proj-soon{margin-top:10px; color:var(--muted2); font-weight:700; font-size:.9rem; padding:8px 0; min-height:44px; display:inline-flex; align-items:center}
 
   /* why me */
@@ -433,7 +455,7 @@
     background:var(--panel); border:1px solid var(--line-soft); border-radius:var(--radius); padding:26px 22px;
     transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
   }
-  .why-card:hover{transform:translateY(-5px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
+  .why-card:hover{transform:translateY(-2px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
   .why-num{font-family:"Cormorant Garamond", serif; font-size:2.1rem; font-weight:700; color:var(--gold); line-height:1; display:block; margin-bottom:12px}
   .why-card h3{margin:0 0 6px; font-size:1.12rem; font-weight:900; line-height:1.5}
   .why-card p{margin:0; color:var(--muted); font-size:.94rem}
@@ -465,14 +487,9 @@
     background:#1faa55; color:#fff; font-weight:800; font-size:.95rem;
     padding:13px 20px; border-radius:999px; min-height:52px;
     box-shadow:0 14px 30px rgba(0,0,0,.45);
-    transition:transform .25s ease, background .25s ease;
+    transition:transform .3s ease, background .3s ease;
   }
-  .wa-float:hover{transform:translateY(-3px); background:#23bd5f}
-  .wa-float::before{
-    content:""; position:absolute; inset:0; border-radius:999px;
-    border:2px solid rgba(35,189,95,.55); animation:waPulse 2.2s ease-out infinite; pointer-events:none;
-  }
-  @keyframes waPulse{0%{transform:scale(1); opacity:.8} 100%{transform:scale(1.16); opacity:0}}
+  .wa-float:hover{transform:translateY(-2px); background:#23bd5f}
   .wa-float svg{width:24px; height:24px; fill:#fff; flex:none}
 
   /* trust */
@@ -516,7 +533,7 @@
   .soc{
     display:inline-flex; align-items:center; gap:9px; text-decoration:none;
     border:1px solid var(--line); border-radius:999px; padding:11px 22px;
-    font-weight:800; font-size:.95rem; color:var(--text); background:var(--panel);
+    font-weight:800; font-size:.95rem; color:var(--text); background:var(--panel); min-height:44px;
   }
   .soc:hover{border-color:var(--gold); color:var(--gold-2)}
   .soc svg{width:19px; height:19px; fill:currentColor}
@@ -532,29 +549,15 @@
      when motion is safe, and a position-aware fallback settles anything
      already on screen so no reached section can stay blank. */
   .motion-on .reveal{
-    opacity:0; transform:translateY(30px);
-    transition:opacity .8s cubic-bezier(.2,.7,.25,1), transform .8s cubic-bezier(.2,.7,.25,1);
+    opacity:0; transform:translateY(24px);
+    transition:opacity .7s ease-out, transform .7s ease-out;
     transition-delay:var(--d, 0s);
     will-change:opacity, transform;
   }
   .motion-on .reveal.in{opacity:1; transform:none}
-
-  /* Card entrance (chosen animation): cards start lower and smaller,
-     then rise and settle into place one after another as they scroll
-     into view — the stagger comes from the --d delay set in JS.
-     Scoped to :not(.in) so hover lift and the 3D tilt still work
-     once a card has landed. */
-  .motion-on .proj.reveal:not(.in),
-  .motion-on .svc.reveal:not(.in),
-  .motion-on .why-card.reveal:not(.in){
-    transform:translateY(54px) scale(.93);
-  }
-  .motion-on .proj.reveal,
-  .motion-on .svc.reveal,
-  .motion-on .why-card.reveal{
-    transition:opacity .85s cubic-bezier(.2,.7,.25,1), transform .85s cubic-bezier(.2,.7,.25,1), border-color .3s ease, box-shadow .3s ease;
-    transition-delay:var(--d, 0s), var(--d, 0s), 0s, 0s;
-  }
+  /* cards keep their hover transitions once landed */
+  .motion-on .proj.reveal{transition:opacity .7s ease-out, transform .7s ease-out, box-shadow .3s ease; transition-delay:var(--d, 0s), var(--d, 0s), 0s}
+  .motion-on .svc.reveal, .motion-on .why-card.reveal{transition:opacity .7s ease-out, transform .7s ease-out, border-color .3s ease, box-shadow .3s ease; transition-delay:var(--d, 0s), var(--d, 0s), 0s, 0s}
 
   /* scroll progress */
   .scroll-progress{
@@ -563,35 +566,30 @@
     transform-origin:right; transform:scaleX(0);
   }
 
-  /* hero entrance — staggered rise (held back while the intro plays:
-     the rules simply don't apply until .intro-on is removed, so the
-     hero sits fully visible under the opaque intro instead of frozen
-     at opacity 0, then cascades in as the intro fades) */
-  .motion-on:not(.intro-on) .hero .wrap > *{animation:riseIn .9s cubic-bezier(.2,.8,.25,1) both}
-  .motion-on:not(.intro-on) .hero .wrap > *:nth-child(2){animation-delay:.12s}
-  .motion-on:not(.intro-on) .hero .wrap > *:nth-child(3){animation-delay:.22s}
-  .motion-on:not(.intro-on) .hero .wrap > *:nth-child(4){animation-delay:.32s}
-  .motion-on:not(.intro-on) .hero .wrap > *:nth-child(5){animation-delay:.44s}
-  .motion-on:not(.intro-on) .hero .wrap > *:nth-child(6){animation-delay:.56s}
-  @keyframes riseIn{from{opacity:0; transform:translateY(26px)} to{opacity:1; transform:none}}
-
-  /* floating gold particles in the hero */
-  .hero-particles{position:absolute; inset:0; overflow:hidden; pointer-events:none}
-  .hero-particles i{
-    position:absolute; bottom:-12px; border-radius:50%;
-    background:radial-gradient(circle, var(--gold-2), rgba(201,162,39,0) 70%);
-    opacity:0; animation:driftUp linear infinite;
-  }
-  @keyframes driftUp{
-    0%{transform:translateY(0) translateX(0); opacity:0}
-    12%{opacity:.85}
-    85%{opacity:.5}
-    100%{transform:translateY(-560px) translateX(26px); opacity:0}
-  }
+  /* Load choreography, once, then still: the starfield settles (1.2s),
+     avatar + headline rise with a slight scale (1.4s, 300ms delay),
+     nav and CTAs fade up staggered (.9s, 500ms→1500ms), and the gold
+     accent line grows last. JS adds .load-settled at 2.5s and strips
+     every entrance animation, so nothing can stay hidden. */
+  .motion-on .fx-starfield{animation:bgSettle 1.2s ease-out both}
+  @keyframes bgSettle{from{opacity:.25} to{opacity:1}}
+  .motion-on .topbar{animation:fadeUp .9s ease-out .5s both}
+  .motion-on .hero .wrap > .hero-3d{animation:heroRise 1.4s ease-out .3s both}
+  .motion-on .hero .wrap > .hero-name{animation:heroRise 1.4s ease-out .3s both}
+  .motion-on .hero .wrap > .hero-role{animation:fadeUp .9s ease-out .8s both}
+  .motion-on .hero .wrap > .hero-cta{animation:fadeUp .9s ease-out 1.05s both}
+  .motion-on .hero .wrap > .hero-meta{animation:fadeUp .9s ease-out 1.3s both}
+  .motion-on .hero-name::after{animation:accentGrow .9s ease-out 1.5s both}
+  @keyframes heroRise{from{opacity:0; transform:translateY(24px) scale(.985)} to{opacity:1; transform:none}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+  @keyframes accentGrow{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  .load-settled .fx-starfield, .load-settled .topbar,
+  .load-settled .hero .wrap > *{animation:none; opacity:1; transform:none}
+  .load-settled .hero-name::after{animation:none; transform:scaleX(1)}
 
   /* gentle float on the ring + avatars */
-  .motion-on:not(.intro-on) .hero-ring{animation:ringIn 1.1s cubic-bezier(.2,.8,.25,1) both, floatY 5.5s ease-in-out 1.2s infinite}
-  .motion-on:not(.intro-on) .hero .wrap > .hero-ring{animation:ringIn 1.1s cubic-bezier(.2,.8,.25,1) both, floatY 5.5s ease-in-out 1.2s infinite}
+  .motion-on .hero-ring{animation:ringIn 1.1s cubic-bezier(.2,.8,.25,1) both, floatY 5.5s ease-in-out 1.2s infinite}
+  .motion-on .hero .wrap > .hero-ring{animation:ringIn 1.1s cubic-bezier(.2,.8,.25,1) both, floatY 5.5s ease-in-out 1.2s infinite}
   @keyframes floatY{0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)}}
 
   /* section title underline grows in */
@@ -599,95 +597,30 @@
   .sec-title::after{
     content:""; position:absolute; bottom:0; inset-inline-start:0; height:3px; width:64px;
     border-radius:99px; background:linear-gradient(90deg, var(--gold-2), var(--gold));
-    transform-origin:right; transition:transform .9s cubic-bezier(.2,.7,.25,1) .15s;
+    transform-origin:right; transition:transform .7s ease-out .1s;
   }
   .motion-on .sec-head.reveal .sec-title::after{transform:scaleX(0)}
   .motion-on .sec-head.reveal.in .sec-title::after{transform:scaleX(1)}
 
-  /* gold button shine sweep */
-  .btn-gold{position:relative; overflow:hidden}
-  .btn-gold::after{
-    content:""; position:absolute; top:0; bottom:0; width:45%; left:-70%;
-    background:linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent);
-    transform:skewX(-20deg); transition:left .6s ease;
-  }
-  .btn-gold:hover::after{left:130%}
-
   /* richer hovers */
   .svc{transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease}
-  .svc:hover{transform:translateY(-5px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
-  .svc:hover .svc-icon{animation:iconPop .45s ease}
-  @keyframes iconPop{0%{transform:scale(1)} 40%{transform:scale(1.14) rotate(-4deg)} 100%{transform:scale(1)}}
+  .svc:hover{transform:translateY(-2px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
   .trust-card{transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease}
-  .trust-card:hover{transform:translateY(-5px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
+  .trust-card:hover{transform:translateY(-2px); border-color:var(--line); box-shadow:0 18px 34px rgba(0,0,0,.35)}
   .proj:hover{box-shadow:0 20px 38px rgba(0,0,0,.4), 0 0 0 1px rgba(201,162,39,.12)}
   .marquee:hover .marquee-track{animation-play-state:paused}
-  .soc{transition:transform .25s ease, border-color .25s ease, color .25s ease}
-  .soc:hover{transform:translateY(-3px)}
-  .checks li{transition:transform .25s ease, border-color .25s ease}
-  .checks li:hover{transform:translateX(-4px); border-color:var(--line)}
-
-  /* ---------- intro: the reference video's first 3 seconds ----------
-     Black screen; the name's gold letters start scattered and flicker as
-     they fly together, while a small gold ring sweeps across, grows and
-     glows — then the ring expands to fill the screen and wipes the intro
-     away, revealing the page. Plays once on load (~3s), tap to skip. */
-  .intro{
-    position:fixed; inset:0; z-index:100; display:none; place-items:center;
-    background:radial-gradient(620px 320px at 50% 46%, rgba(201,162,39,.12), transparent 70%), #060505;
-    overflow:hidden;
-  }
-  html.intro-on .intro{display:grid; animation:introFade .55s ease 2.5s forwards}
-  html .intro.bye{display:grid; opacity:0; transition:opacity .5s ease; animation:none; pointer-events:none}
-  .intro-stage{position:relative; display:grid; place-items:center; padding:20px}
-  .intro-name{
-    direction:ltr; display:flex; gap:.03em; line-height:1;
-    font-family:"Cormorant Garamond", serif; font-weight:700;
-    font-size:clamp(3rem, 13vw, 5.4rem); letter-spacing:.1em; color:var(--gold-2);
-    text-shadow:0 0 26px rgba(232,199,102,.35);
-  }
-  .intro-name span{
-    display:inline-block;
-    animation:letterIn 1.35s cubic-bezier(.2,.8,.25,1) both;
-    animation-delay:calc(.1s + var(--i) * .08s);
-  }
-  .intro-name span:nth-child(1){--sx:-44vw; --sy:-18vh; --sr:-38deg}
-  .intro-name span:nth-child(2){--sx:30vw; --sy:-26vh; --sr:26deg}
-  .intro-name span:nth-child(3){--sx:-16vw; --sy:22vh; --sr:18deg}
-  .intro-name span:nth-child(4){--sx:44vw; --sy:12vh; --sr:-24deg}
-  .intro-name span:nth-child(5){--sx:-32vw; --sy:-28vh; --sr:44deg}
-  .intro-name span:nth-child(6){--sx:24vw; --sy:26vh; --sr:-32deg}
-  @keyframes letterIn{
-    0%{opacity:0; transform:translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.55); filter:blur(3px)}
-    35%{opacity:.9}
-    52%{opacity:.3}
-    70%{opacity:1}
-    100%{opacity:1; transform:translate(0,0) rotate(0deg) scale(1); filter:blur(0)}
-  }
-  .intro-ring{
-    position:absolute; left:50%; top:50%; translate:-50% -50%;
-    width:min(58vw, 230px); aspect-ratio:1; border-radius:50%;
-    border:3px solid var(--gold-2); opacity:0; pointer-events:none;
-    animation:ringSweep 2.15s cubic-bezier(.3,.7,.25,1) .45s both;
-  }
-  @keyframes ringSweep{
-    0%{opacity:0; transform:translateX(-38vw) translateY(2vh) scale(.13); box-shadow:0 0 0 rgba(232,199,102,0), inset 0 0 0 rgba(232,199,102,0)}
-    12%{opacity:1}
-    42%{transform:translateX(30vw) translateY(-2vh) scale(.42); box-shadow:0 0 30px rgba(232,199,102,.5), inset 0 0 16px rgba(232,199,102,.28)}
-    66%{transform:translateX(0) translateY(0) scale(1); border-color:#ffedb8; box-shadow:0 0 60px rgba(232,199,102,.9), 0 0 120px rgba(201,162,39,.5), inset 0 0 28px rgba(232,199,102,.45)}
-    80%{opacity:1; transform:translateX(0) translateY(0) scale(1.07); border-color:#fff6d8; box-shadow:0 0 84px rgba(232,199,102,1), 0 0 150px rgba(201,162,39,.6), inset 0 0 34px rgba(232,199,102,.5)}
-    100%{opacity:0; transform:translateX(0) translateY(0) scale(7); border-color:#fff6d8; box-shadow:0 0 90px rgba(232,199,102,.8), inset 0 0 40px rgba(232,199,102,.4)}
-  }
-  @keyframes introFade{to{opacity:0; visibility:hidden}}
+  .soc{transition:transform .3s ease, border-color .3s ease, color .3s ease}
+  .soc:hover{transform:translateY(-2px)}
+  .checks li{transition:border-color .3s ease}
+  .checks li:hover{border-color:var(--line)}
 
   @media (prefers-reduced-motion: reduce){
-    .intro{display:none !important}
     html{scroll-behavior:auto}
     .marquee-track{animation:none}
     .hero-ring{animation:none}
     .hero-ring::after{animation:none}
     .proj{transition:none}
-    .hero-particles{display:none}
+    .rot-word{animation:none !important; background:none; -webkit-text-fill-color:var(--gold-2); color:var(--gold-2)}
     .scroll-progress{display:none}
     *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
@@ -700,16 +633,6 @@
      end of the body. -->
 <div class="fx-starfield" aria-hidden="true">
   <canvas></canvas>
-</div>
-
-<!-- INTRO — replays the reference video's opening: scattered gold letters
-     assembled while a glowing gold ring sweeps in, expands, and wipes to
-     the page. Tap anywhere on it to skip. -->
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-stage">
-    <div class="intro-name"><span style="--i:0">S</span><span style="--i:1">M</span><span style="--i:2">A</span><span style="--i:3">I</span><span style="--i:4">L</span></div>
-    <div class="intro-ring"></div>
-  </div>
 </div>
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -737,7 +660,6 @@
 
   <!-- HERO -->
   <div class="hero">
-    <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-3d" id="heroAvatar">
         <div class="hero-3d-tilt">
@@ -1094,16 +1016,16 @@
       var idx = parents.indexOf(el.parentNode);
       if (idx === -1) { parents.push(el.parentNode); counts.push(0); idx = parents.length - 1; }
       var n = counts[idx]++;
-      el.style.setProperty('--d', Math.min(n * 0.09, 0.36) + 's');
+      el.style.setProperty('--d', Math.min(n * 0.1, 0.3) + 's');
     });
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
+    }, { threshold: 0.15 });
     revealEls.forEach(function(el){ io.observe(el); });
-    // Back the observer up in case it ever misses an element: after the
-    // intro, and on scroll/resize, settle anything already reached. This
+    // Back the observer up in case it ever misses an element: on
+    // scroll/resize, settle anything already reached. This
     // never touches below-fold cards, so their staggered entrance still
     // plays when the reader scrolls down to them.
     var safetyQueued = false;
@@ -1114,27 +1036,10 @@
     };
     window.addEventListener('scroll', queueSafety, { passive: true });
     window.addEventListener('resize', queueSafety);
-    setTimeout(revealSettled, 3000);
-  }
-
-  // Intro: hand over to the hero entrance as the overlay fades (~2.5s,
-  // matching the video), skip on tap, and drop the node once it's gone.
-  var intro = document.getElementById('intro');
-  if (intro) {
-    if (document.documentElement.classList.contains('intro-on')) {
-      var introDone = false;
-      var endIntro = function(){
-        if (introDone) return;
-        introDone = true;
-        intro.classList.add('bye');
-        document.documentElement.classList.remove('intro-on');
-        setTimeout(function(){ if (intro.parentNode) intro.parentNode.removeChild(intro); }, 650);
-      };
-      intro.addEventListener('click', endIntro);
-      setTimeout(endIntro, 2500);
-    } else if (intro.parentNode) {
-      intro.parentNode.removeChild(intro);
-    }
+    setTimeout(revealSettled, 2400);
+    // Entrance cleanup: strip the load choreography at 2.5s so no
+    // opacity entrance can ever leave content hidden.
+    setTimeout(function(){ document.documentElement.classList.add('load-settled'); }, 2500);
   }
 
   // Project filters
@@ -1265,21 +1170,6 @@
     updateBar();
   }
 
-  // Floating gold particles in the hero
-  var pWrap = document.getElementById('heroParticles');
-  if (pWrap) {
-    for (var i = 0; i < 16; i++) {
-      var p = document.createElement('i');
-      var size = 4 + Math.random() * 9;
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.left = (Math.random() * 96 + 2) + '%';
-      p.style.animationDuration = (7 + Math.random() * 8) + 's';
-      p.style.animationDelay = (Math.random() * 9) + 's';
-      pWrap.appendChild(p);
-    }
-  }
-
   // Animated counters in the hero stats
   var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
   if (counters.length && 'IntersectionObserver' in window) {
@@ -1313,7 +1203,7 @@
         var r = card.getBoundingClientRect();
         var x = (ev.clientX - r.left) / r.width - 0.5;
         var y = (ev.clientY - r.top) / r.height - 0.5;
-        card.style.transform = 'translateY(-4px) perspective(800px) rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 5) + 'deg)';
+        card.style.transform = 'translateY(-2px) perspective(800px) rotateY(' + (x * 3) + 'deg) rotateX(' + (-y * 3) + 'deg)';
       });
       card.addEventListener('mouseleave', function(){ card.style.transform = ''; });
     });
