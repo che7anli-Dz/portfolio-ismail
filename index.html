@@ -35,7 +35,7 @@
     --radius:18px;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth; background:#05060b}
+  html{scroll-behavior:smooth; background:#05060b; overflow-x:clip}
   body{
     margin:0;
     /* transparent so the fixed starfield layer behind the page shows
@@ -45,7 +45,8 @@
     color:var(--text);
     font-family:"Cairo", system-ui, sans-serif;
     line-height:1.75;
-    overflow-x:hidden;
+    overflow-x:clip;
+    max-width:100vw;
   }
 
   /* ---------- starfield page background (chosen: LandingPagePrompts
@@ -55,7 +56,7 @@
      versions of their old solid fills so the stars stay faintly
      visible through the whole page. ---------- */
   .fx-starfield{
-    position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+    position:fixed; inset:0; max-width:100vw; z-index:-1; overflow:hidden; pointer-events:none;
     background:radial-gradient(120% 90% at 50% 0%, #0d1020, #05060b 72%);
   }
   .fx-starfield canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
